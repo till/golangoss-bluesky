@@ -8,7 +8,7 @@ RUN go mod download
 COPY . ./
 RUN go build ./cmd/...
 
-FROM debian:13.7-slim
+FROM debian:13.8-slim
 
 RUN DEBIAN_FRONTEND=noninteractive apt update \
     && apt install -y ca-certificates
