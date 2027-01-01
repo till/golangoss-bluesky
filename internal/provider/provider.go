@@ -1,6 +1,7 @@
 // Package provider picks a GitHub repo to post about. It runs a filtered
-// search (language, non-archived, recently pushed), skips repos we've already
-// seen via the shared cache, and enriches the pick with the owner's GitHub
+// search (language, non-archived, no forks, recently pushed), skips repos
+// without a license or description and repos we've already seen via the
+// shared cache, and enriches the pick with the owner's GitHub
 // login plus Bluesky handle when they've linked one on their GitHub profile.
 package provider
 
@@ -75,7 +76,7 @@ func (p Provider) GetContentToPublish(ctx context.Context) (*Content, error) {
 
 	for _, idx := range rand.Perm(len(res.Repositories)) {
 		repo := res.Repositories[idx]
-		if repo.ID == nil {
+		if repo.ID == nil || !isPostable(repo) {
 			continue
 		}
 		key := fmt.Sprintf("repo:%d", *repo.ID)
@@ -113,10 +114,15 @@ func (p Provider) buildQuery() string {
 	if query.Len() > 0 {
 		query.WriteString(" ")
 	}
-	query.WriteString("pushed:>=")
+	query.WriteString("fork:false pushed:>=")
 	query.WriteString(p.Config.PushedSince.Format("2006-01-02"))
 
 	return query.String()
+}
+
+// isPostable reports whether the repo has a license and a description.
+func isPostable(repo *github.Repository) bool {
+	return repo.License != nil && strings.TrimSpace(repo.GetDescription()) != ""
 }
 
 func (p Provider) isSeen(ctx context.Context, key string) (bool, error) {

@@ -23,7 +23,7 @@ var (
 
 // activeWithin is the max age of a repo's last push for it to be considered
 // alive. Anything older is filtered out at the search layer.
-const activeWithin = 365 * 24 * time.Hour
+const activeWithin = 182 * 24 * time.Hour
 
 // Start bootstraps the content provider
 func Start(token string, cacheClient cache.ClientS3) error {
